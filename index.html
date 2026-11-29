@@ -316,44 +316,53 @@ h2 {
 .apps-band h2 { margin-bottom: .4rem; }
 .apps-band .section-sub { margin-bottom: 2rem; }
 
-.banners-track {
-  display: flex;
-  gap: 16px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
-  padding-bottom: 4px;
+.banners-stage {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
 }
-.banners-track::-webkit-scrollbar { display: none; }
-
 .banner-card {
-  flex: 0 0 260px;
-  scroll-snap-align: start;
+  display: none;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
-  transition: border-color .2s, transform .2s;
   text-decoration: none;
   color: inherit;
-  display: flex;
   flex-direction: column;
+  animation: none;
+}
+.banner-card.visible {
+  display: flex;
+}
+.banner-card.flash-in {
+  animation: flashIn .4s ease-out forwards;
+}
+.banner-card.flash-out {
+  animation: flashOut .3s ease-in forwards;
+}
+@keyframes flashIn {
+  0%   { opacity: 0; transform: scale(1.03); filter: brightness(2); }
+  60%  { opacity: 1; filter: brightness(1.2); }
+  100% { opacity: 1; transform: scale(1);    filter: brightness(1); }
+}
+@keyframes flashOut {
+  0%   { opacity: 1; filter: brightness(1); }
+  100% { opacity: 0; filter: brightness(2); }
 }
 .banner-card:hover {
   border-color: color-mix(in srgb, var(--accent) 50%, transparent);
-  transform: translateY(-3px);
 }
 .banner-img {
   width: 100%;
-  height: 130px;
-  object-fit: cover;
+  height: 60px;
   background: var(--bg3);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 2.5rem;
 }
-.banner-img img { width: 100%; height: 100%; object-fit: cover; }
+.banner-img img { width: 100%; height: 100%; object-fit: contain; object-position: center; }
 .banner-info { padding: 14px 16px; flex: 1; }
 .banner-name {
   font-family: 'Space Grotesk', sans-serif;
@@ -648,15 +657,16 @@ footer a:hover { color: var(--accent2); }
       const apps = (data.apps || []).filter(a => a.active && a.ads && a.ads.length);
       if (!apps.length) { wrap.innerHTML = ''; return; }
 
-      const track = document.createElement('div');
-      track.className = 'banners-track';
+      const stage = document.createElement('div');
+      stage.className = 'banners-stage';
+      const cards = [];
 
       apps.forEach((app, i) => {
         const banner = app.ads.find(a => a.type === 'banner' && a.active) || app.ads[0];
         const href   = app.website_url || app.download_url || '#';
         const card   = document.createElement('a');
-        card.className = 'banner-card';
-        card.href      = href;
+        card.className = 'banner-card' + (i === 0 ? ' visible' : '');
+        card.href = href;
         if (href !== '#') card.target = '_blank';
         card.rel = 'noopener';
 
@@ -683,30 +693,44 @@ footer a:hover { color: var(--accent2); }
         card.appendChild(imgBox);
         card.appendChild(info);
         card.appendChild(cta);
-        track.appendChild(card);
+        stage.appendChild(card);
+        cards.push(card);
 
         const dot = document.createElement('div');
         dot.className = 'banner-dot' + (i === 0 ? ' active' : '');
-        dot.addEventListener('click', () => {
-          const cards = track.querySelectorAll('.banner-card');
-          cards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
-        });
+        dot.addEventListener('click', () => goTo(i));
         dotsEl.appendChild(dot);
       });
 
       wrap.innerHTML = '';
-      wrap.appendChild(track);
+      wrap.appendChild(stage);
 
-      track.addEventListener('scroll', () => {
-        const cards = track.querySelectorAll('.banner-card');
-        const dots  = dotsEl.querySelectorAll('.banner-dot');
-        let closest = 0, minDist = Infinity;
-        cards.forEach((c, i) => {
-          const d = Math.abs(c.getBoundingClientRect().left - track.getBoundingClientRect().left);
-          if (d < minDist) { minDist = d; closest = i; }
-        });
-        dots.forEach((d, i) => d.classList.toggle('active', i === closest));
-      }, { passive: true });
+      let current = 0;
+
+      function goTo(next) {
+        if (next === current) return;
+        const dots = dotsEl.querySelectorAll('.banner-dot');
+        const prev = current;
+        current = next;
+
+        // flash out current
+        cards[prev].classList.add('flash-out');
+        cards[prev].addEventListener('animationend', () => {
+          cards[prev].classList.remove('visible', 'flash-out');
+          // flash in next
+          cards[current].classList.add('visible', 'flash-in');
+          cards[current].addEventListener('animationend', () => {
+            cards[current].classList.remove('flash-in');
+          }, { once: true });
+        }, { once: true });
+
+        dots.forEach((d, i) => d.classList.toggle('active', i === current));
+      }
+
+      // Auto-advance every 3s
+      setInterval(() => {
+        goTo((current + 1) % cards.length);
+      }, 3000);
     })
     .catch(() => { wrap.innerHTML = ''; });
 })();
