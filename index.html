@@ -320,26 +320,35 @@ h2 {
   position: relative;
   overflow: hidden;
   border-radius: 14px;
+  width: 100%;
 }
-.banner-card {
+.banner-pair {
   display: none;
+  gap: 12px;
+  width: 100%;
+}
+.banner-pair.visible { display: flex; }
+@media (max-width: 600px) {
+  .banner-pair { flex-direction: column; }
+  .banner-card { flex: none; width: 100%; }
+}
+.banner-pair.flash-in  { animation: flashIn  .4s ease-out forwards; }
+.banner-pair.flash-out { animation: flashOut .3s ease-in  forwards; }
+.banner-card {
+  flex: 1;
+  min-width: 0;
   background: var(--bg2);
   border: 1px solid var(--border);
   border-radius: 14px;
   overflow: hidden;
   text-decoration: none;
   color: inherit;
-  flex-direction: column;
-  animation: none;
-}
-.banner-card.visible {
   display: flex;
+  flex-direction: column;
+  cursor: pointer;
 }
-.banner-card.flash-in {
-  animation: flashIn .4s ease-out forwards;
-}
-.banner-card.flash-out {
-  animation: flashOut .3s ease-in forwards;
+.banner-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
 }
 @keyframes flashIn {
   0%   { opacity: 0; transform: scale(1.03); filter: brightness(2); }
@@ -659,13 +668,12 @@ footer a:hover { color: var(--accent2); }
 
       const stage = document.createElement('div');
       stage.className = 'banners-stage';
-      const cards = [];
 
-      apps.forEach((app, i) => {
+      function makeCard(app) {
         const banner = app.ads.find(a => a.type === 'banner' && a.active) || app.ads[0];
         const href   = app.website_url || app.download_url || '#';
         const card   = document.createElement('a');
-        card.className = 'banner-card' + (i === 0 ? ' visible' : '');
+        card.className = 'banner-card';
         card.href = href;
         if (href !== '#') card.target = '_blank';
         card.rel = 'noopener';
@@ -678,9 +686,7 @@ footer a:hover { color: var(--accent2); }
           img.alt = app.name;
           img.onerror = () => { imgBox.textContent = '📱'; };
           imgBox.appendChild(img);
-        } else {
-          imgBox.textContent = '📱';
-        }
+        } else { imgBox.textContent = '📱'; }
 
         const info = document.createElement('div');
         info.className = 'banner-info';
@@ -693,14 +699,24 @@ footer a:hover { color: var(--accent2); }
         card.appendChild(imgBox);
         card.appendChild(info);
         card.appendChild(cta);
-        stage.appendChild(card);
-        cards.push(card);
+        return card;
+      }
+
+      // Agrupar de 2 en 2
+      const pairs = [];
+      for (let i = 0; i < apps.length; i += 2) {
+        const pair = document.createElement('div');
+        pair.className = 'banner-pair' + (i === 0 ? ' visible' : '');
+        pair.appendChild(makeCard(apps[i]));
+        if (apps[i + 1]) pair.appendChild(makeCard(apps[i + 1]));
+        stage.appendChild(pair);
+        pairs.push(pair);
 
         const dot = document.createElement('div');
         dot.className = 'banner-dot' + (i === 0 ? ' active' : '');
-        dot.addEventListener('click', () => goTo(i));
+        dot.addEventListener('click', () => goTo(pairs.indexOf(pair)));
         dotsEl.appendChild(dot);
-      });
+      }
 
       wrap.innerHTML = '';
       wrap.appendChild(stage);
@@ -712,25 +728,18 @@ footer a:hover { color: var(--accent2); }
         const dots = dotsEl.querySelectorAll('.banner-dot');
         const prev = current;
         current = next;
-
-        // flash out current
-        cards[prev].classList.add('flash-out');
-        cards[prev].addEventListener('animationend', () => {
-          cards[prev].classList.remove('visible', 'flash-out');
-          // flash in next
-          cards[current].classList.add('visible', 'flash-in');
-          cards[current].addEventListener('animationend', () => {
-            cards[current].classList.remove('flash-in');
+        pairs[prev].classList.add('flash-out');
+        pairs[prev].addEventListener('animationend', () => {
+          pairs[prev].classList.remove('visible', 'flash-out');
+          pairs[current].classList.add('visible', 'flash-in');
+          pairs[current].addEventListener('animationend', () => {
+            pairs[current].classList.remove('flash-in');
           }, { once: true });
         }, { once: true });
-
         dots.forEach((d, i) => d.classList.toggle('active', i === current));
       }
 
-      // Auto-advance every 3s
-      setInterval(() => {
-        goTo((current + 1) % cards.length);
-      }, 3000);
+      setInterval(() => goTo((current + 1) % pairs.length), 3000);
     })
     .catch(() => { wrap.innerHTML = ''; });
 })();
