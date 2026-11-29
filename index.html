@@ -1,0 +1,723 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>PDF2DOCX Converter</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap">
+
+<style>
+/* ── Tokens ─────────────────────────────────────────────────────── */
+:root {
+  --bg:        #0f0f13;
+  --bg2:       #17171e;
+  --bg3:       #1e1e28;
+  --border:    #2a2a38;
+  --accent:    #7c6af7;
+  --accent2:   #a78bfa;
+  --ok:        #4ade80;
+  --warn:      #fbbf24;
+  --fg:        #e2e0f0;
+  --fg2:       #9896b0;
+  --fg3:       #6b698a;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:      #f8f7ff;
+    --bg2:     #ffffff;
+    --bg3:     #f0eeff;
+    --border:  #dddaf5;
+    --accent:  #6355e8;
+    --accent2: #7c6af7;
+    --ok:      #16a34a;
+    --warn:    #d97706;
+    --fg:      #1a1830;
+    --fg2:     #4a4870;
+    --fg3:     #8886a8;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg:      #f8f7ff;
+  --bg2:     #ffffff;
+  --bg3:     #f0eeff;
+  --border:  #dddaf5;
+  --accent:  #6355e8;
+  --accent2: #7c6af7;
+  --ok:      #16a34a;
+  --warn:    #d97706;
+  --fg:      #1a1830;
+  --fg2:     #4a4870;
+  --fg3:     #8886a8;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+  line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+
+/* ── Hero ───────────────────────────────────────────────────────── */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 5rem);
+  padding-bottom: 5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 0%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+  color: var(--accent2);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 1.5rem;
+}
+.hero-badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--ok); display: inline-block; }
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.4rem, 6vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+  margin-bottom: 1.25rem;
+  letter-spacing: -.02em;
+}
+h1 em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--accent2), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-sub {
+  font-size: 1.1rem;
+  color: var(--fg2);
+  max-width: 520px;
+  margin: 0 auto 2.5rem;
+  text-wrap: balance;
+}
+.btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .95rem; font-weight: 600;
+  padding: 12px 24px; border-radius: 10px;
+  text-decoration: none; cursor: pointer; border: none;
+  transition: transform .15s, box-shadow .15s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.btn-primary:hover { box-shadow: 0 6px 32px color-mix(in srgb, var(--accent) 55%, transparent); }
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--fg2);
+}
+.btn-ghost:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── Demo visual ────────────────────────────────────────────────── */
+.demo-wrap {
+  max-width: 820px;
+  margin: 4rem auto 0;
+  position: relative;
+}
+.demo-window {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,.35);
+}
+.demo-bar {
+  background: var(--bg3);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.demo-dot { width: 11px; height: 11px; border-radius: 50%; }
+.dot-r { background: #ff5f57; }
+.dot-y { background: #febc2e; }
+.dot-g { background: #28c840; }
+.demo-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  color: var(--fg3);
+  margin-left: 4px;
+}
+.demo-body { padding: 20px; }
+
+/* stats row */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+.stat-card {
+  background: var(--bg3);
+  border-radius: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+}
+.stat-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 1.5rem; font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.stat-lbl { font-size: .72rem; color: var(--fg3); margin-top: 1px; }
+.c-purple { color: var(--accent2); }
+.c-blue   { color: #60a5fa; }
+.c-yellow { color: var(--warn); }
+.c-green  { color: var(--ok); }
+
+/* progress list */
+.progress-list { display: flex; flex-direction: column; gap: 7px; }
+.p-row { display: flex; align-items: center; gap: 10px; font-size: .82rem; }
+.p-name { flex: 1; min-width: 0; truncate: ellipsis; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--fg2); }
+.p-bar-wrap { width: 110px; height: 6px; background: var(--border); border-radius: 999px; overflow: hidden; flex-shrink: 0; }
+.p-bar { height: 100%; border-radius: 999px; }
+.p-status { font-size: .72rem; font-weight: 600; width: 52px; text-align: right; flex-shrink: 0; }
+.p-ok   { color: var(--ok); }
+.p-run  { color: var(--accent2); }
+.p-skip { color: var(--fg3); }
+
+/* ── Sections ───────────────────────────────────────────────────── */
+.section { max-width: 900px; margin: 0 auto; padding: 5rem 0; }
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  margin-bottom: .6rem;
+}
+.section-sub { color: var(--fg2); font-size: 1rem; margin-bottom: 3rem; text-wrap: balance; }
+
+/* features grid */
+.features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.feat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 22px;
+  transition: border-color .2s;
+}
+.feat-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, transparent); }
+.feat-icon {
+  font-size: 1.6rem;
+  margin-bottom: 12px;
+  display: block;
+}
+.feat-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: .95rem;
+  margin-bottom: 6px;
+}
+.feat-desc { font-size: .85rem; color: var(--fg2); line-height: 1.55; }
+
+/* how it works */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0; }
+.step {
+  display: flex; flex-direction: column; align-items: flex-start;
+  padding: 28px;
+  position: relative;
+}
+.step:not(:last-child)::after {
+  content: "";
+  position: absolute; right: 0; top: 50%;
+  width: 1px; height: 40%;
+  transform: translateY(-50%);
+  background: var(--border);
+}
+@media (max-width: 600px) { .step:not(:last-child)::after { display: none; } }
+.step-num {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 2rem; font-weight: 700;
+  color: color-mix(in srgb, var(--accent) 25%, transparent);
+  line-height: 1;
+  margin-bottom: 10px;
+  font-variant-numeric: tabular-nums;
+}
+.step-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: .95rem; margin-bottom: 5px; }
+.step-desc { font-size: .84rem; color: var(--fg2); }
+
+.steps-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+/* files row */
+.files-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.file-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.file-icon { font-size: 1.4rem; flex-shrink: 0; }
+.file-name { font-family: 'Space Grotesk', sans-serif; font-size: .82rem; font-weight: 600; color: var(--fg); }
+.file-desc { font-size: .75rem; color: var(--fg3); margin-top: 2px; }
+
+/* divider */
+.divider { border: none; border-top: 1px solid var(--border); }
+
+/* CTA */
+.cta-band {
+  text-align: center;
+  padding: 5rem 0 6rem;
+  position: relative;
+  overflow: hidden;
+}
+.cta-band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 50% 70% at 50% 100%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.cta-band h2 { margin-bottom: .6rem; }
+.cta-band p { color: var(--fg2); margin-bottom: 2rem; max-width: 440px; margin-left: auto; margin-right: auto; }
+
+/* ── Otros proyectos (banners) ─────────────────────────────────── */
+.apps-band {
+  border-top: 1px solid var(--border);
+  padding: 4rem 0 5rem;
+  max-width: 900px;
+  margin: 0 auto;
+}
+.apps-band h2 { margin-bottom: .4rem; }
+.apps-band .section-sub { margin-bottom: 2rem; }
+
+.banners-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  padding-bottom: 4px;
+}
+.banners-track::-webkit-scrollbar { display: none; }
+
+.banner-card {
+  flex: 0 0 260px;
+  scroll-snap-align: start;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color .2s, transform .2s;
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+}
+.banner-card:hover {
+  border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+  transform: translateY(-3px);
+}
+.banner-img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  background: var(--bg3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+}
+.banner-img img { width: 100%; height: 100%; object-fit: cover; }
+.banner-info { padding: 14px 16px; flex: 1; }
+.banner-name {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 600;
+  font-size: .92rem;
+  margin-bottom: 4px;
+}
+.banner-desc { font-size: .8rem; color: var(--fg2); line-height: 1.4; }
+.banner-cta {
+  margin: 10px 16px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--accent2);
+}
+.banner-dots {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 16px;
+}
+.banner-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  cursor: pointer;
+  transition: background .2s;
+}
+.banner-dot.active { background: var(--accent2); }
+
+.banners-skeleton { display: flex; gap: 16px; }
+.skel {
+  flex: 0 0 260px; height: 220px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity: 1 }
+  50%      { opacity: .4 }
+}
+
+/* footer */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 1.5rem 0;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 10px;
+  font-size: .82rem; color: var(--fg3);
+  max-width: 900px; margin: 0 auto;
+}
+footer a { color: var(--fg3); text-decoration: none; }
+footer a:hover { color: var(--accent2); }
+
+@media (max-width: 600px) {
+  .stats-row { grid-template-columns: repeat(2, 1fr); }
+  .p-bar-wrap { display: none; }
+}
+</style>
+
+<!-- ── HERO ─────────────────────────────────────────────────── -->
+<section class="hero">
+  <div class="hero-badge"><span></span> Open Source · Windows</div>
+  <h1>Convierte PDFs a Word<br><em>sin instalar nada</em></h1>
+  <p class="hero-sub">
+    Interfaz gráfica con resumen visual previo, log en tiempo real
+    y ejecutable portable para Windows. Sin dependencias ocultas.
+  </p>
+  <div class="btn-row">
+    <a href="https://github.com/lhamat123/pdf2docx-app/releases" target="_blank" class="btn btn-primary">
+      ⬇ Descargar .exe
+    </a>
+    <a href="https://github.com/lhamat123/pdf2docx-app" target="_blank" class="btn btn-ghost">
+      ⭐ Ver en GitHub
+    </a>
+  </div>
+
+  <!-- Demo window -->
+  <div class="demo-wrap">
+    <div class="demo-window">
+      <div class="demo-bar">
+        <div class="demo-dot dot-r"></div>
+        <div class="demo-dot dot-y"></div>
+        <div class="demo-dot dot-g"></div>
+        <span class="demo-title">PDF → DOCX Converter</span>
+      </div>
+      <div class="demo-body">
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-num c-purple">71</div>
+            <div class="stat-lbl">Total PDFs</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num c-blue">142 MB</div>
+            <div class="stat-lbl">Tamaño total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num c-yellow">3</div>
+            <div class="stat-lbl">Por convertir</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num c-green">68</div>
+            <div class="stat-lbl">Ya convertidos</div>
+          </div>
+        </div>
+        <div class="progress-list">
+          <div class="p-row">
+            <div class="p-name">101 CORTES Y SECCIONES.pdf</div>
+            <div class="p-bar-wrap"><div class="p-bar" style="width:100%;background:var(--ok)"></div></div>
+            <div class="p-status p-ok">✔ Listo</div>
+          </div>
+          <div class="p-row">
+            <div class="p-name">120 PERSPECTIVA ISOMETRICA.pdf</div>
+            <div class="p-bar-wrap"><div class="p-bar" style="width:62%;background:var(--accent2)"></div></div>
+            <div class="p-status p-run">62%</div>
+          </div>
+          <div class="p-row">
+            <div class="p-name">131 ENGRANAJES.pdf</div>
+            <div class="p-bar-wrap"><div class="p-bar" style="width:0%;background:var(--border)"></div></div>
+            <div class="p-status p-skip">En cola</div>
+          </div>
+          <div class="p-row">
+            <div class="p-name">105 ACOTACION.pdf</div>
+            <div class="p-bar-wrap"><div class="p-bar" style="width:100%;background:var(--fg3)"></div></div>
+            <div class="p-status p-skip">↷ Omitido</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FEATURES ─────────────────────────────────────────────── -->
+<hr class="divider">
+<section class="section">
+  <h2>Todo lo que necesitas</h2>
+  <p class="section-sub">Diseñado para convertir carpetas enteras de PDFs sin complicaciones.</p>
+  <div class="features-grid">
+    <div class="feat-card">
+      <span class="feat-icon">📊</span>
+      <div class="feat-title">Resumen visual previo</div>
+      <div class="feat-desc">Antes de convertir, ve exactamente cuántos PDFs hay, cuánto pesan y cuáles ya están listos.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">⚡</span>
+      <div class="feat-title">Log en tiempo real</div>
+      <div class="feat-desc">Seguimiento fichero a fichero con colores: verde para convertido, rojo para fallo, cyan para omitido.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📦</span>
+      <div class="feat-title">Ejecutable portable</div>
+      <div class="feat-desc">Un solo .exe de ~70 MB. Sin Python, sin librerías, sin instalación. Cópialo a cualquier PC y funciona.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔄</span>
+      <div class="feat-title">Reanudable</div>
+      <div class="feat-desc">Omite automáticamente los archivos ya convertidos. Interrumpe y retoma en cualquier momento.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🛠️</span>
+      <div class="feat-title">Modo CLI incluido</div>
+      <div class="feat-desc">Versión de línea de comandos para scripts y automatización: <code>python convertir_cli.py &lt;entrada&gt; &lt;salida&gt;</code></div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🖼️</span>
+      <div class="feat-title">Corrección de imágenes</div>
+      <div class="feat-desc">Detecta y corrige automáticamente PDFs con rotación incorrecta que voltearían las imágenes al convertir.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── HOW IT WORKS ──────────────────────────────────────────── -->
+<hr class="divider">
+<section class="section">
+  <h2>Cómo funciona</h2>
+  <p class="section-sub">Tres pasos desde cero hasta el .docx.</p>
+  <div class="steps-wrap">
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">01</div>
+        <div class="step-title">Selecciona carpetas</div>
+        <div class="step-desc">Elige la carpeta con los PDFs y la carpeta de destino. Se crea automáticamente si no existe.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">02</div>
+        <div class="step-title">Revisa el resumen</div>
+        <div class="step-desc">Ve cuántos PDFs se van a convertir, el tamaño total y cuáles ya tienen su .docx listo.</div>
+      </div>
+      <div class="step">
+        <div class="step-num">03</div>
+        <div class="step-title">Inicia y listo</div>
+        <div class="step-desc">Pulsa Iniciar. El log muestra cada fichero en tiempo real. Cancela en cualquier momento.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── FILES ─────────────────────────────────────────────────── -->
+<hr class="divider">
+<section class="section">
+  <h2>Archivos incluidos</h2>
+  <p class="section-sub">Proyecto listo para correr desde cero en Windows.</p>
+  <div class="files-grid">
+    <div class="file-card">
+      <span class="file-icon">🖥️</span>
+      <div>
+        <div class="file-name">app.py</div>
+        <div class="file-desc">Interfaz gráfica principal</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <span class="file-icon">⌨️</span>
+      <div>
+        <div class="file-name">convertir_cli.py</div>
+        <div class="file-desc">Versión línea de comandos</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <span class="file-icon">📋</span>
+      <div>
+        <div class="file-name">INSTALAR.bat</div>
+        <div class="file-desc">Instala dependencias (1 vez)</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <span class="file-icon">▶️</span>
+      <div>
+        <div class="file-name">EJECUTAR.bat</div>
+        <div class="file-desc">Lanza la app con Python</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <span class="file-icon">📦</span>
+      <div>
+        <div class="file-name">CREAR_EXE.bat</div>
+        <div class="file-desc">Genera el .exe portable</div>
+      </div>
+    </div>
+    <div class="file-card">
+      <span class="file-icon">📄</span>
+      <div>
+        <div class="file-name">requirements.txt</div>
+        <div class="file-desc">pdf2docx + pymupdf</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ───────────────────────────────────────────────────── -->
+<hr class="divider">
+<div class="cta-band">
+  <h2>Empieza ahora</h2>
+  <p>Descarga el .exe portable o clona el repo y córrelo con Python. Sin registro, sin límites.</p>
+  <div class="btn-row">
+    <a href="https://github.com/lhamat123/pdf2docx-app/releases" target="_blank" class="btn btn-primary">
+      ⬇ Descargar .exe portable
+    </a>
+    <a href="https://github.com/lhamat123/pdf2docx-app" target="_blank" class="btn btn-ghost">
+      Ver código fuente
+    </a>
+  </div>
+</div>
+
+<!-- ── OTROS PROYECTOS ───────────────────────────────────────── -->
+<div class="apps-band">
+  <h2>Otros proyectos</h2>
+  <p class="section-sub">Más herramientas del mismo autor.</p>
+  <div id="banners-wrap">
+    <div class="banners-skeleton">
+      <div class="skel"></div>
+      <div class="skel"></div>
+      <div class="skel"></div>
+    </div>
+  </div>
+  <div class="banner-dots" id="banner-dots"></div>
+</div>
+
+<script>
+(function(){
+  const ADS_URL = 'https://lhamat123.github.io/ads-stock/ads.json';
+  const BASE    = 'https://lhamat123.github.io/ads-stock/';
+  const wrap    = document.getElementById('banners-wrap');
+  const dotsEl  = document.getElementById('banner-dots');
+
+  fetch(ADS_URL)
+    .then(r => r.json())
+    .then(data => {
+      const apps = (data.apps || []).filter(a => a.active && a.ads && a.ads.length);
+      if (!apps.length) { wrap.innerHTML = ''; return; }
+
+      const track = document.createElement('div');
+      track.className = 'banners-track';
+
+      apps.forEach((app, i) => {
+        const banner = app.ads.find(a => a.type === 'banner' && a.active) || app.ads[0];
+        const href   = app.website_url || app.download_url || '#';
+        const card   = document.createElement('a');
+        card.className = 'banner-card';
+        card.href      = href;
+        if (href !== '#') card.target = '_blank';
+        card.rel = 'noopener';
+
+        const imgBox = document.createElement('div');
+        imgBox.className = 'banner-img';
+        if (banner && banner.image) {
+          const img = document.createElement('img');
+          img.src = BASE + banner.image;
+          img.alt = app.name;
+          img.onerror = () => { imgBox.textContent = '📱'; };
+          imgBox.appendChild(img);
+        } else {
+          imgBox.textContent = '📱';
+        }
+
+        const info = document.createElement('div');
+        info.className = 'banner-info';
+        info.innerHTML = `<div class="banner-name">${app.name}</div><div class="banner-desc">${app.description}</div>`;
+
+        const cta = document.createElement('div');
+        cta.className = 'banner-cta';
+        cta.textContent = app.download_url ? '⬇ Descargar' : '🌐 Ver proyecto';
+
+        card.appendChild(imgBox);
+        card.appendChild(info);
+        card.appendChild(cta);
+        track.appendChild(card);
+
+        const dot = document.createElement('div');
+        dot.className = 'banner-dot' + (i === 0 ? ' active' : '');
+        dot.addEventListener('click', () => {
+          const cards = track.querySelectorAll('.banner-card');
+          cards[i].scrollIntoView({ behavior: 'smooth', inline: 'start', block: 'nearest' });
+        });
+        dotsEl.appendChild(dot);
+      });
+
+      wrap.innerHTML = '';
+      wrap.appendChild(track);
+
+      track.addEventListener('scroll', () => {
+        const cards = track.querySelectorAll('.banner-card');
+        const dots  = dotsEl.querySelectorAll('.banner-dot');
+        let closest = 0, minDist = Infinity;
+        cards.forEach((c, i) => {
+          const d = Math.abs(c.getBoundingClientRect().left - track.getBoundingClientRect().left);
+          if (d < minDist) { minDist = d; closest = i; }
+        });
+        dots.forEach((d, i) => d.classList.toggle('active', i === closest));
+      }, { passive: true });
+    })
+    .catch(() => { wrap.innerHTML = ''; });
+})();
+</script>
+
+<!-- ── FOOTER ────────────────────────────────────────────────── -->
+<footer>
+  <span>PDF2DOCX Converter · MIT License</span>
+  <span>
+    <a href="https://github.com/lhamat123/pdf2docx-app" target="_blank">GitHub ↗</a>
+  </span>
+</footer>
+
+</body></html>
