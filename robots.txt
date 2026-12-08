@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lhamat123.github.io/pdf2docx-app/sitemap.xml
